@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Repositories\Eloquent;
+
+use App\DTOs\Categories\ListCategoryData;
+use App\Models\Category;
+use App\Repositories\Contracts\CategoryRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+class CategoryRepository implements CategoryRepositoryInterface
+{
+    public function paginate(ListCategoryData $filters): LengthAwarePaginator
+    {
+        return Category::query()
+               ->when($filters->search, fn (Builder $query, string $search) => $query->where('name', 'like', "%{$search}%"))
+               ->latest('created_at')
+               ->paginate($filters->perPage)
+               ->withQueryString();
+    }
+   
+}
