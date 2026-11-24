@@ -3,9 +3,13 @@
 namespace App\Providers;
 
 use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\FormateurRepositoryInterface;
+use App\Repositories\Contracts\RolePermissionRepositoryInterface;
 use App\Repositories\Contracts\WaveRepositoryInterface;
 use App\Repositories\Eloquent\CategoryRepository;
 use App\Repositories\Eloquent\EloquentWaveRepository;
+use App\Repositories\Eloquent\FormateurRepository;
+use App\Repositories\Eloquent\RolePermissionRepository;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -17,6 +21,8 @@ class RepositoryServiceProvider extends ServiceProvider
     {
         $this->app->bind(WaveRepositoryInterface::class, EloquentWaveRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
+        $this->app->bind(RolePermissionRepositoryInterface::class, RolePermissionRepository::class);
+        $this->app->bind(FormateurRepositoryInterface::class,FormateurRepository::class);
     }
 
     /**

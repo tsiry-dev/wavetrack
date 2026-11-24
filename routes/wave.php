@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::prefix('/waves')
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->as('waves.')
     ->group(function() {
 

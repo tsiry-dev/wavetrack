@@ -10,52 +10,22 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = Hash::make('Password123!');
+        $password = Hash::make('password');
 
         // ADMIN
         $admin = User::updateOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => 'admin@gmail.com'],
             [
-                'name' => 'Administrateur',
+                'firstname' => 'Administrateur',
+                'lastname' => 'Administrateur',
+                'phone' => '0334569877',
                 'password' => $password,
+                'email_verified_at' => now()
             ]
         );
 
-        $admin->syncRoles(['admin']);
 
-        // FORMATEURS
-        $trainers = [
-            'Jean Rakoto',
-            'Marie Andria',
-            'Paul Randria',
-            'Sarah Rabe',
-        ];
+        User::factory(10)->create();
 
-        foreach ($trainers as $index => $name) {
-
-            $trainer = User::updateOrCreate(
-                ['email' => 'formateur' . ($index + 1) . '@example.com'],
-                [
-                    'name' => $name,
-                    'password' => $password,
-                ]
-            );
-
-            $trainer->syncRoles(['formateur']);
-        }
-
-        // ETUDIANTS
-        foreach (range(1, 20) as $number) {
-
-            $student = User::updateOrCreate(
-                ['email' => "etudiant{$number}@example.com"],
-                [
-                    'name' => fake()->name(),
-                    'password' => $password,
-                ]
-            );
-
-            $student->syncRoles(['etudiant']);
-        }
     }
 }

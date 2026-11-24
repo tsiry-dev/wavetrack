@@ -20,6 +20,7 @@ import {
 
 import WaveItem from './components/wave-item';
 import { Wave, WaveStatus } from './types/wave';
+import WaveListSkeleton from './components/wave-list-skeleton';
 
 // --------------------------------------------------
 // TYPES
@@ -101,6 +102,7 @@ export default function WaveList({
 
     // Évite une requête lors du premier rendu
     const initialRender = useRef(true);
+    const [isLoading, setIsLoading] = useState(false);
 
     // --------------------------------------------------
     // FILTRAGE
@@ -126,6 +128,8 @@ export default function WaveList({
                     preserveScroll: true,
                     replace: true,
                     only: ['waves', 'filters', 'waveYears'],
+                    onStart: () => setIsLoading(true),
+                    onFinish: () => setIsLoading(false),
                 },
             );
         }, 300);
@@ -281,16 +285,20 @@ export default function WaveList({
                 )}
             </div>
 
-            {/* Liste des vagues */}
-            {waves.data.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {waves.data.map((wave: Wave) => (
-                        <WaveItem
-                            key={wave.id}
-                            wave={wave}
-                        />
-                    ))}
-                </div>
+            {isLoading ? (
+                <WaveListSkeleton />
+            ) : waves.data.length > 0 ? (
+                <>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {waves.data.map((wave: Wave) => (
+                            <WaveItem key={wave.id} wave={wave} />
+                        ))}
+                    </div>
+
+
+                    {/* Pagination */}
+                    <Pagination pagination={waves} />
+                </>
             ) : (
                 <div className="flex min-h-48 items-center justify-center rounded-lg border border-dashed">
                     <p className="text-sm text-muted-foreground">
@@ -299,8 +307,6 @@ export default function WaveList({
                 </div>
             )}
 
-            {/* Pagination */}
-            <Pagination pagination={waves} />
         </AppContainer>
     );
 }

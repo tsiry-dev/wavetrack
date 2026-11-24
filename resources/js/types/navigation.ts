@@ -11,4 +11,6 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    permission?: string; // le lien n'apparaît que si l'utilisateur a cette permission
+    roles?: string[];    // ou s'il a au moins un de ces rôles
 };
