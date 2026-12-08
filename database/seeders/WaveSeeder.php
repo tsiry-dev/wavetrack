@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\User;
 use App\Models\Wave;
 use Illuminate\Database\Seeder;
 
@@ -9,6 +11,9 @@ class WaveSeeder extends Seeder
 {
     public function run(): void
     {
+
+        $users = User::all();
+        $categories = Category::all();
 
 
         $waves = [
@@ -126,14 +131,24 @@ class WaveSeeder extends Seeder
             ],
         ];
 
+
+        // if ($users->isEmpty() || $categories->isEmpty()) {
+        //     throw new RuntimeException(
+        //         'Tu dois créer au moins un utilisateur et une catégorie avant les vagues.'
+        //     );
+        // }
+
         foreach ($waves as $wave) {
             Wave::updateOrCreate(
                 ['slug' => $wave['slug']],
                 [
                     ...$wave,
+                    'user_id' => $users->random()->id,
+                    'category_id' => $categories->random()->id,
                     'status' => fake()->randomElement(Wave::STATUS),
                 ]
             );
         }
+
     }
 }

@@ -3,16 +3,30 @@
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\Waves\ListWaveData;
+use App\DTOs\Waves\StoreWaveDTO;
+use App\Models\User;
 use App\Models\Wave;
 use App\Repositories\Contracts\WaveRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 
 final class EloquentWaveRepository implements WaveRepositoryInterface
 {
     public function paginate(ListWaveData $filters): LengthAwarePaginator
     {
+        $user = Auth::user();
+
+        if (!$user instanceof User) {
+            abort(401);
+        }
+
         return Wave::query()
+            ->when(
+                !$user->hasRole('admin'),
+                fn (Builder $query) => $query->where('user_id', $user->id)
+            )
+            // 
             ->when(
                 $filters->search,
                 fn (Builder $query, string $search) =>
@@ -49,4 +63,19 @@ final class EloquentWaveRepository implements WaveRepositoryInterface
             ->map(fn ($year): int => (int) $year)
             ->all();
     }
+
+    public function save(StoreWaveDTO $dto, string $slug): Wave
+    {
+       return Wave::create([
+          ...$dto->toArray(),
+          'slug' => $slug
+        ]);
+    }
+
+    public function findBySlug(string $slug): ?Wave
+    {
+        
+         return Wave::where('slug', $slug)->firstOrFail();
+    }
+
 }

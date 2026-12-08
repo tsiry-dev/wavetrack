@@ -1,9 +1,12 @@
-import { Calendar, GraduationCap, Pencil, Trash2, Users } from "lucide-react";
+import { Calendar, Eye, GraduationCap, Pencil, Trash2, Users } from "lucide-react";
 import { Wave, WaveStatus, WaveStatusType } from "../types/wave";
 import { Badge } from '@/components/ui/badge';
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import CardPrimary from "@/components/ui/card-primary";
 import { Button } from "@/components/ui/button";
+import Modal from "@/components/ui/modal";
+import { Link } from "@inertiajs/react";
+import { route } from "ziggy-js";
 
 
 const STATUS = {
@@ -47,19 +50,15 @@ export default function WaveItem({ wave }: { wave: Wave }) {
         <CardPrimary>
             <div className="flex items-start justify-between gap-3">
                 <h3 className="font-semibold leading-tight hover:cursor-pointer hover:text-blue-800">
-                    {formattedTitle}
+                <Link href={route('waves.show', wave.slug)}>
+                    {wave.title} <br /> Rentré {formatDate(wave.startDate)}
+                </Link>
+                   
                 </h3>
                 <Badge variant="secondary" className={cn('shrink-0', status.className)}>
                     {status.label}
                 </Badge>
             </div>
-
-            {/* <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Calendar className="size-4 shrink-0" />
-                <span>
-                    {wave.startDate} → {wave.endDate}
-                </span>
-            </div> */}
 
             <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
@@ -76,12 +75,9 @@ export default function WaveItem({ wave }: { wave: Wave }) {
             <div className="flex items-center justify-end gap-2 border-t pt-3">
                 <Button variant="outline" size="sm">
                     <Pencil className="size-4" />
-                    Modifier
-                </Button>
-
+                </Button>   
                 <Button variant="outline" size="sm">
                     <Trash2 className="size-4 text-destructive" />
-                    Supprimer
                 </Button>
             </div>
         </CardPrimary>

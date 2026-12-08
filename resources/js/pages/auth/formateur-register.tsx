@@ -123,6 +123,7 @@ export default function FormateurCreate({ token, email }: Props) {
                                             className="bg-muted pl-10"
                                         />
                                     </div>
+                                        <InputError message={errors.email} />
 
                                     <p className="text-xs text-muted-foreground">
                                         Cette adresse est liée à votre invitation.

@@ -14,6 +14,16 @@ return new class extends Migration
     {
         Schema::create('waves', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')
+                  ->nullable()
+                  ->constrained('users')
+                  ->nullOnDelete();
+
+            $table->foreignId('category_id')
+                  ->nullable()
+                  ->constrained('categories')
+                  ->nullOnDelete();
+
             $table->string('title')->unique();
             $table->string('slug')->unique();
             $table->text('description')->nullable();

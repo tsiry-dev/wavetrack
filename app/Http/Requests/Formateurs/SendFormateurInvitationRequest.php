@@ -4,6 +4,7 @@ namespace App\Http\Requests\Formateurs;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 class SendFormateurInvitationRequest extends FormRequest
 {
@@ -23,7 +24,14 @@ class SendFormateurInvitationRequest extends FormRequest
     public function rules(): array
     {
         return [
-             'email' => ['required', 'email', 'max:255'],
+             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'email.unique' => 'Cette addresse email est déja associer a un compte formateur!!'
         ];
     }
 }

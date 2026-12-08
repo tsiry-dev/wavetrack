@@ -12,6 +12,7 @@ export type WaveStatusType = (typeof WaveStatus)[keyof typeof WaveStatus];
 export type Wave = {
     id: number;
     title: string;
+    slug: string;
     status: WaveStatusType;
     startDate: string;
     endDate: string;

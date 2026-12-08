@@ -7,8 +7,10 @@ use App\DTOs\Formateurs\CreateFormateurDto;
 use App\Models\Category;
 use App\Models\User;
 use App\Repositories\Contracts\FormateurRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Override;
 
 class FormateurRepository implements FormateurRepositoryInterface
 {
@@ -46,5 +48,32 @@ class FormateurRepository implements FormateurRepositoryInterface
 
         return $formateur;
     }
+
+    public function findAll(?string $search = null): LengthAwarePaginator
+    {
+        return User::role('formateur')
+            ->select(['id', 'firstname', 'lastname', 'email', 'phone', 'created_at'])
+            ->when($search, function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('firstname', 'like', "%{$search}%")
+                        ->orWhere('lastname', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
+    }
+
+
+    public function delete(int $id): bool
+    {
+        $formateur = User::role('formateur')
+            ->findOrFail($id);
+
+        return $formateur->delete();
+    }
+
    
 }

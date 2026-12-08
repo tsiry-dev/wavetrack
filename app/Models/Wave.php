@@ -6,8 +6,18 @@ use App\Enums\WaveStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['title', 'slug', 'status', 'description', 'startDate', 'endDate'])]
+#[Fillable([
+    'title', 
+    'slug', 
+    'status', 
+    'description', 
+    'startDate', 
+    'endDate', 
+    'category_id',
+    'user_id'
+])]
 class Wave extends Model
 {
     /** @use HasFactory<\Database\Factories\WaveFactory> */
@@ -30,6 +40,11 @@ class Wave extends Model
             'startDate' => 'date',
             'endDate' => 'date',
         ];
+    }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(StudentWave::class);
     }
     
 }

@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Waves } from 'lucide-react';
 
 import AppContainer from '@/components/app-container';
 import HeadActions from '@/components/ui/head-actions';
@@ -21,13 +21,15 @@ import {
 import WaveItem from './components/wave-item';
 import { Wave, WaveStatus } from './types/wave';
 import WaveListSkeleton from './components/wave-list-skeleton';
+import Modal from '@/components/ui/modal';
+import WaveCreate from './components/wave-create';
 
 // --------------------------------------------------
 // TYPES
 // --------------------------------------------------
 
 
-type PaginationLink = {
+export type PaginationLink = {
     url: string | null;
     label: string;
     active: boolean;
@@ -62,6 +64,7 @@ type WaveListProps = {
         month?: string | null;
         year?: string | null;
     };
+    categories: any;
 };
 
 // --------------------------------------------------
@@ -91,7 +94,9 @@ export default function WaveList({
     waves,
     waveYears,
     filters,
+    categories
 }: WaveListProps) {
+    
     // Filtres
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(
@@ -107,6 +112,9 @@ export default function WaveList({
     // --------------------------------------------------
     // FILTRAGE
     // --------------------------------------------------
+
+    console.log(waves);
+    
 
     useEffect(() => {
         if (initialRender.current) {
@@ -266,10 +274,15 @@ export default function WaveList({
                 </div>
 
                 {/* Nouvelle vague */}
-                <Button type="button">
-                    <Plus className="size-4" />
-                    Nouvelle vague
-                </Button>
+                <Modal
+                    triggerLabel="Nouveau"
+                    title="Ajouter une nouvelle vague"
+                    description="Ajouter votre nouvelle vague"
+                    size="2xl"
+                    icon={<Plus size={16} />}
+                >
+                   <WaveCreate categories={categories}/>
+                </Modal>
             </HeadActions>
 
             {/* Informations sur les résultats */}

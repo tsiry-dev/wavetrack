@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Override;
 
 class CategoryRepository implements CategoryRepositoryInterface
 {
@@ -17,6 +19,12 @@ class CategoryRepository implements CategoryRepositoryInterface
                ->latest('created_at')
                ->paginate($filters->perPage)
                ->withQueryString();
+    }
+
+    #[Override]
+    public function findAll(): Collection
+    {
+        return Category::latest()->get();
     }
    
 }

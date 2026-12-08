@@ -22,6 +22,8 @@ interface ModalProps {
     children: ReactNode;
     closeLabel?: string;
     icon?: ReactNode | null;
+    buttonSize?: 'full' | null;
+    variant?: "secondary" | "default" | "outline" | "destructive" | "ghost" | "link";
 }
 
 export default function Modal({
@@ -32,11 +34,13 @@ export default function Modal({
     children,
     closeLabel = "Annuler",
     icon = null,
+    buttonSize = null,
+    variant = "secondary"
 }: ModalProps) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button>
+                <Button size={"sm"} variant={variant} className={`${buttonSize && 'w-full flex justify-start'}`}>
                     {icon && (
                         <span className="size-4">
                             {icon}

@@ -7,6 +7,7 @@ use App\DTOs\Formateurs\SendFormateurInvitationDto;
 use App\Http\Requests\Formateurs\SendFormateurInvitationRequest;
 use App\Services\FormateurService;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
 
 class SendFormateurInvitationController extends Controller
 {
@@ -21,9 +22,11 @@ class SendFormateurInvitationController extends Controller
 
         $service->sendInvitation($data);
 
-        return back()->with(
-            'success',
-            'Invitation envoyée avec succès.'
-        );
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Invitaion envoyée!!',
+        ]);
+
+        return back();
     }
 }

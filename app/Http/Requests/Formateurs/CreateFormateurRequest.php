@@ -26,7 +26,7 @@ class CreateFormateurRequest extends FormRequest
             'firstname' => ['required', 'string', 'max:100'],
             'lastname' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20','unique:users,phone'],
 
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];

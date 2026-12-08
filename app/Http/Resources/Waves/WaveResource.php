@@ -14,8 +14,8 @@ class WaveResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'status' => $this->status->value,
-            'startDate' => $this->startDate->toDateString(),
-            'endDate' => $this->endDate->toDateString(),
+            'startDate' => $this->startDate?->toDateString(),
+            'endDate' => $this->endDate?->toDateString(),
             // 'students_count' => $this->students_count ?? 0,
             // 'formateurs' => $this->whenLoaded(
             //     'formateurs',

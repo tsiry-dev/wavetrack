@@ -5,8 +5,20 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { configureEcho } from '@laravel/echo-react';
+import { echo } from '@inertiajs/react/echo';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
+
+
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -35,6 +47,8 @@ void createInertiaApp({
         color: '#4B5563',
         showSpinner: true,
     },
+
+    live: echo()
   
 });
 

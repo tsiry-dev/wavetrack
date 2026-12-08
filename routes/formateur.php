@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Formateurs\CreateFormateurController;
+use App\Http\Controllers\Formateurs\DeleteFormateurController;
 use App\Http\Controllers\Formateurs\ListFormateurController;
 use App\Http\Controllers\Formateurs\RegisterFormateurController;
 use App\Http\Controllers\Formateurs\SendFormateurInvitationController;
+use App\Http\Controllers\Formateurs\ShowFormateurController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -17,6 +19,12 @@ Route::prefix('/formateurs')
 
     Route::post('/invitation', SendFormateurInvitationController::class)
         ->name('invitation');
+
+    Route::delete('/{formateur}', DeleteFormateurController::class)
+        ->name('destroy');
+
+    Route::get('/{id}', ShowFormateurController::class)
+        ->name('show');
   
 });
 

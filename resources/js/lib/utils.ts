@@ -10,3 +10,29 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
     return typeof url === 'string' ? url : url.url;
 }
+
+
+type DateFormatOptions = {
+    dateStyle?: "full" | "long" | "medium" | "short";
+    includeTime?: boolean;
+};
+
+export function formatDate(
+    date: string | Date | null | undefined,
+    options: DateFormatOptions = {}
+): string {
+    if (!date) return "-";
+
+    const parsedDate = date instanceof Date ? date : new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) return "-";
+
+    const { dateStyle = "long", includeTime = false } = options;
+
+    return new Intl.DateTimeFormat("fr-FR", {
+        dateStyle,
+        ...(includeTime && {
+            timeStyle: "short",
+        }),
+    }).format(parsedDate);
+}
