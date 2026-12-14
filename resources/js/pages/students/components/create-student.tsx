@@ -18,13 +18,15 @@ import {
     X,
 } from "lucide-react";
 import CreateStudentController from "@/actions/App/Http/Controllers/Students/CreateStudentController";
-import { Wave } from "../waves/types/wave";
+import { Wave } from "../../waves/types/wave";
 
 type CreateStudentProps = {
     wave: Wave;
+    onSuccess?: () => void;
+    onCancel?: () => void;
 }
 
-export default function CreateStudent({wave}: CreateStudentProps) {
+export default function CreateStudent({wave, onSuccess, onCancel}: CreateStudentProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
 
@@ -82,6 +84,7 @@ export default function CreateStudent({wave}: CreateStudentProps) {
             encType="multipart/form-data"
             onSuccess={() => {
                 handleRemoveImage();
+                 onSuccess?.();
             }}
             className="flex flex-col gap-6"
         >
@@ -272,6 +275,7 @@ export default function CreateStudent({wave}: CreateStudentProps) {
                             type="button"
                             variant="outline"
                             disabled={processing}
+                            onClick={onCancel}
                         >
                             Annuler
                         </Button>

@@ -12,6 +12,7 @@ use Override;
 
 class CategoryRepository implements CategoryRepositoryInterface
 {
+    #[Override]
     public function paginate(ListCategoryData $filters): LengthAwarePaginator
     {
         return Category::query()

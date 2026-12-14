@@ -36,3 +36,10 @@ export function formatDate(
         }),
     }).format(parsedDate);
 }
+
+
+export const formatMonth = (date: Date) =>
+    date.toLocaleDateString("fr-FR", {
+        month: "long",
+        year: "numeric",
+    });

@@ -14,6 +14,8 @@ use Override;
 
 class FormateurRepository implements FormateurRepositoryInterface
 {
+
+    #[Override]
     public function sendInvitation(string $email): string
     {
         $token = Str::random(64);
@@ -27,6 +29,7 @@ class FormateurRepository implements FormateurRepositoryInterface
         return $token;
     }
 
+    #[Override]
     public function invalidateInvitation(string $token): void
     {
         Cache::forget(
@@ -34,6 +37,7 @@ class FormateurRepository implements FormateurRepositoryInterface
         );
     }
 
+    #[Override]
     public function create(CreateFormateurDto $data): User
     {
         
@@ -49,6 +53,7 @@ class FormateurRepository implements FormateurRepositoryInterface
         return $formateur;
     }
 
+    #[Override]
     public function findAll(?string $search = null): LengthAwarePaginator
     {
         return User::role('formateur')
@@ -66,7 +71,7 @@ class FormateurRepository implements FormateurRepositoryInterface
             ->withQueryString();
     }
 
-
+    #[Override]
     public function delete(int $id): bool
     {
         $formateur = User::role('formateur')

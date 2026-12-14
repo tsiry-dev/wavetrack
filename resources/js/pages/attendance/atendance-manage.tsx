@@ -32,6 +32,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import AtendanceStat from "./components/atendance-stat";
+import { formatDate, formatMonth } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import AtendanceProgress from "./components/atendance-progress";
 
 type AttendanceStatus = "present" | "absent" | "late" | "excused";
 type ViewMode = "day" | "month" | "year";
@@ -129,21 +133,7 @@ const getInitialAttendance = (): AttendanceData => {
     return data;
 };
 
-const formatDate = (date: string) =>
-    new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    });
-
-const formatMonth = (date: Date) =>
-    date.toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-    });
-
-export default function WaveActionAttendance() {
+export default function AtendanceManage() {
     const [view, setView] = useState<ViewMode>("day");
     const [selectedDate, setSelectedDate] = useState(getLocalDate(new Date()));
     const [attendance, setAttendance] = useState<AttendanceData>(
@@ -543,74 +533,29 @@ export default function WaveActionAttendance() {
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             Période sélectionnée
                         </p>
-                        <h3 className="mt-1 text-base font-semibold capitalize">
-                            {getPeriodLabel()}
+                        <h3 className="mt-1 text-yellow-600 font-semibold capitalize flex gap-3 items-center">
+                         Présence du {getPeriodLabel()}  <Badge variant={"success"} >Non terminer</Badge >
                         </h3>
-                    </div>
-                    <span className="rounded-full border bg-muted/50 px-3 py-1 text-xs font-medium">
-                        {view === "day"
-                            ? "Vue quotidienne"
-                            : view === "month"
-                              ? "Vue mensuelle"
-                              : "Vue annuelle"}
-                    </span>
-                </div>
-
-                {/* Statistics */}
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    <StatCard
-                        label="Présents"
-                        value={summary.present}
-                        icon={UserCheck}
-                        color="text-emerald-600"
-                        background="bg-emerald-50"
-                    />
-                    <StatCard
-                        label="Absents"
-                        value={summary.absent}
-                        icon={UserX}
-                        color="text-red-600"
-                        background="bg-red-50"
-                    />
-                    <StatCard
-                        label="Retards"
-                        value={summary.late}
-                        icon={Clock}
-                        color="text-amber-600"
-                        background="bg-amber-50"
-                    />
-                    <StatCard
-                        label="Justifiés"
-                        value={summary.excused}
-                        icon={ClipboardCheck}
-                        color="text-blue-600"
-                        background="bg-blue-50"
-                    />
-                </div>
-
-                {/* Attendance rate */}
-                <div className="rounded-xl border bg-card p-4">
-                    <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <p className="text-sm font-medium">
-                                Taux de présence
-                            </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                Présents et retards par rapport aux enregistrements
-                            </p>
-                        </div>
-                        <span className="text-2xl font-bold tabular-nums">
-                            {rate}%
+                        <span className="rounded-full border bg-yellow-600 px-3 py-1 text-xs font-medium">
+                            {view === "day"
+                                ? "Vue quotidienne"
+                                : view === "month"
+                                ? "Vue mensuelle"
+                                : "Vue annuelle"}
                         </span>
                     </div>
 
-                    <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                            className="h-full rounded-full bg-emerald-500 transition-all"
-                            style={{ width: `${rate}%` }}
-                        />
+                    <div>
+
+                        <Button variant={"destructive"}>Terminer la présence</Button>
                     </div>
                 </div>
+
+                {/* Statistics */}
+                <AtendanceStat view={view} summary={summary}/>
+
+                {/* Progress  */}
+                 <AtendanceProgress rate={rate}/>
 
                 {/* Daily actions */}
                 {view === "day" && (
@@ -620,7 +565,7 @@ export default function WaveActionAttendance() {
                                 <h3 className="font-semibold">
                                     Pointage des élèves
                                 </h3>
-                                <p className="mt-1 text-xs text-muted-foreground">
+                                <p className="mt-1 text-lg text-yellow-600">
                                     {dailyStats.recorded} sur {students.length} élèves pointés
                                     {dailyStats.pending > 0 &&
                                         ` · ${dailyStats.pending} en attente`}
@@ -763,7 +708,7 @@ export default function WaveActionAttendance() {
                                                                     ? item.color
                                                                     : "border-transparent bg-muted/60 text-muted-foreground hover:border-border hover:bg-muted"
                                                             }`}
-                                                        >
+                                                        >  
                                                             <Icon className="size-4" />
                                                         </button>
                                                     );
@@ -1069,37 +1014,5 @@ export default function WaveActionAttendance() {
                 </div>
             </div>
         </ContainerScrollbar>
-    );
-}
-
-interface StatCardProps {
-    label: string;
-    value: number;
-    icon: typeof Users;
-    color: string;
-    background: string;
-}
-
-function StatCard({
-    label,
-    value,
-    icon: Icon,
-    color,
-    background,
-}: StatCardProps) {
-    return (
-        <div className="rounded-xl border bg-card p-4">
-            <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                    {label}
-                </p>
-                <div className={`rounded-lg p-2 ${background} ${color}`}>
-                    <Icon className="size-4" />
-                </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold tabular-nums">
-                {value}
-            </p>
-        </div>
     );
 }

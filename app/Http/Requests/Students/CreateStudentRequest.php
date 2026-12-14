@@ -46,13 +46,14 @@ class CreateStudentRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:20',
+                'unique:users,phone'
             ],
 
             'image' => [
                 'nullable',
                 'image',
                 'mimes:jpeg,png,jpg,webp',
-                'max:2048',
+                'max:10240',
             ],
             'waveId' => ['required', 'integer', 'exists:waves,id'],
         ];
@@ -72,10 +73,11 @@ class CreateStudentRequest extends FormRequest
             'email.unique' => 'Cette adresse email est déjà utilisée.',
 
             'phone.max' => 'Le numéro de téléphone ne doit pas dépasser 20 caractères.',
+            'phone.unique' => 'Le numero télephone est déja utilisé',
 
             'image.image' => 'Le fichier doit être une image valide.',
             'image.mimes' => 'Formats autorisés : JPEG, PNG, JPG et WEBP.',
-            'image.max' => 'L’image ne doit pas dépasser 2 Mo.',
+            'image.max' => 'L’image ne doit pas dépasser 10 Mo.',
         ];
     }
 }

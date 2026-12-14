@@ -6,7 +6,7 @@ use App\Enums\WaveStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
     'title', 
@@ -16,7 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'startDate', 
     'endDate', 
     'category_id',
-    'user_id'
+    'user_id',
+    'start_time',
+    'end_time'
 ])]
 class Wave extends Model
 {
@@ -42,9 +44,16 @@ class Wave extends Model
         ];
     }
 
-    public function students(): HasMany
+    // public function students(): HasMany
+    // {
+    //     return $this->hasMany(StudentWave::class);
+    // }
+
+    public function students(): BelongsToMany
     {
-        return $this->hasMany(StudentWave::class);
+        return $this->belongsToMany(User::class, 'student_waves')
+            ->withPivot(['id', 'status', 'phone', 'image'])
+            ->withTimestamps();
     }
     
 }

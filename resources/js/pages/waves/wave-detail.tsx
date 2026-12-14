@@ -31,6 +31,9 @@ type WaveDetailProps = {
 }
 
 export default function WaveDetail({ wave, students }: WaveDetailProps) {
+
+    console.log("students", students);
+    
     
     return (
         <AppContainer>

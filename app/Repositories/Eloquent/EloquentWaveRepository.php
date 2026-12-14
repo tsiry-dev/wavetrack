@@ -10,9 +10,11 @@ use App\Repositories\Contracts\WaveRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Override;
 
 final class EloquentWaveRepository implements WaveRepositoryInterface
 {
+    #[Override]
     public function paginate(ListWaveData $filters): LengthAwarePaginator
     {
         $user = Auth::user();
@@ -52,6 +54,7 @@ final class EloquentWaveRepository implements WaveRepositoryInterface
             ->withQueryString();
     }
     
+    #[Override]
     public function getYears(): array
     {
         return Wave::query()
@@ -64,6 +67,7 @@ final class EloquentWaveRepository implements WaveRepositoryInterface
             ->all();
     }
 
+    #[Override]
     public function save(StoreWaveDTO $dto, string $slug): Wave
     {
        return Wave::create([
@@ -72,6 +76,7 @@ final class EloquentWaveRepository implements WaveRepositoryInterface
         ]);
     }
 
+    #[Override]
     public function findBySlug(string $slug): ?Wave
     {
         

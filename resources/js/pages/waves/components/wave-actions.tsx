@@ -24,7 +24,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import WaveActionStat from "./actions/wave-action-stat";
-import WaveActionAttendance from "./actions/wave-action-attendance";
 import WaveActionExamen from "./actions/wave-action-examen";
 import WaveActionResultats from "./actions/wave-action-result";
 import WaveActionProjet from "./actions/wave-action-project";
@@ -32,9 +31,10 @@ import WaveActionChat from "./actions/wave-action-chat";
 import WaveActionReminder from "./actions/wave-action-reminder";
 import WaveActionCertificate from "./actions/wave-action-certificate";
 import StudentManage from "@/pages/students/student-manage";
+import AtendanceManage from "@/pages/attendance/atendance-manage";
 
 
-export default function WaveActions({students, wave}: any) {
+export default function WaveActions({students, data, wave}: any) {
     const actions = [
         {
             label: "Statistiques",
@@ -48,14 +48,14 @@ export default function WaveActions({students, wave}: any) {
             description: "Gérer les élèves",
             icon: Users,
             title: "Gestion des élèves",
-            content: <StudentManage students={students} wave={wave}/>,
+            content: <StudentManage data={data} students={students} wave={wave}/>,
         },
         {
             label: "Présences",
             description: "Suivre les présences et absences",
             icon: ClipboardCheck,
             title: "Gestion des présences",
-            content: <WaveActionAttendance />,
+            content: <AtendanceManage />,
         },
         {
             label: "Examens",

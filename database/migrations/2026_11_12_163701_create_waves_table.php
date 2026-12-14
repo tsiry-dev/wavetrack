@@ -30,6 +30,8 @@ return new class extends Migration
             $table->date('startDate')->nullable();
             $table->date('endDate')->nullable();
             $table->enum('status', Wave::STATUS)->default(Wave::PLANIFIER);
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
             $table->timestamps();
         });
     }

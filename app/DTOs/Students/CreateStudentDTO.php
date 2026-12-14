@@ -12,6 +12,7 @@ final class CreateStudentDTO
         public readonly string $email,
         public readonly ?string $phone,
         public readonly ?UploadedFile $image,
+        public ?string $imagePath,
         public readonly int $waveId,
         public readonly int $userId,
     ) {}
@@ -23,7 +24,8 @@ final class CreateStudentDTO
             lastname: $data['lastname'],
             email: $data['email'],
             phone: $data['phone'] ?? null,
-            image: $data['image'],
+            image: $data['image'] ?? null,
+            imagePath: $data['imagePath'] ?? null,
             waveId: $data['waveId'],
             userId: $data['userId'],
         );
@@ -37,6 +39,7 @@ final class CreateStudentDTO
             'email' => $this->email,
             'phone' => $this->phone,
             'image' => $this->image,
+            'imagePath' => $this->imagePath,
             'waveId' => $this->waveId,
             'userId' => $this->userId,
         ];

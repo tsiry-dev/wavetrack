@@ -3,154 +3,39 @@ import { useMemo, useState } from "react";
 import {
     Search,
     Users,
-    UserPlus,
-    Mail,
-    Phone,
-    Eye,
-    Pencil,
-    Trash2,
     Download,
     Filter,
-    MoreHorizontal,
-    GraduationCap,
     UserCheck,
     AlertTriangle,
-    TrendingUp,
-    X,
     Plus,
 } from "lucide-react";
 
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogTrigger,
-    DialogClose,
-} from "@/components/ui/dialog";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import ContainerScrollbar from "@/components/ui/container-scrollbar";
 import Modal from "@/components/ui/modal";
-import CreateStudent from "./create-student";
+import CreateStudent from "./components/create-student";
+import { StatusType, type Student } from "./types/student";
+import StudentItem  from "./components/student-item";
+import { filters } from "./utils/filter";
+import StudentProfileModal from "./components/student-profile-modal";
+import { Wave } from "../waves/types/wave";
+import StudentEdit from "./components/student-edit";
 
-type StudentStatus = "actif" | "difficulte" | "abandonne";
 
-type Student = {
-    id: number;
-    firstname: string;
-    lastname: string;
-    email: string;
-    phone: string;
-    avatar: string;
-    status: StudentStatus;
-    average: number;
-    attendance: number;
-    projects: number;
-};
 
-const initialStudents: Student[] = [
-    {
-        id: 1,
-        firstname: "Jean",
-        lastname: "Rakoto",
-        email: "jean@example.com",
-        phone: "+261 34 12 345 67",
-        avatar: "JR",
-        status: "actif",
-        average: 18.5,
-        attendance: 98,
-        projects: 5,
-    },
-    {
-        id: 2,
-        firstname: "Marie",
-        lastname: "Rasoanaivo",
-        email: "marie@example.com",
-        phone: "+261 32 22 456 78",
-        avatar: "MR",
-        status: "actif",
-        average: 17.8,
-        attendance: 95,
-        projects: 4,
-    },
-    {
-        id: 3,
-        firstname: "Andry",
-        lastname: "Randria",
-        email: "andry@example.com",
-        phone: "+261 33 11 222 33",
-        avatar: "AR",
-        status: "actif",
-        average: 17.2,
-        attendance: 92,
-        projects: 4,
-    },
-    {
-        id: 4,
-        firstname: "Sarah",
-        lastname: "Rakoto",
-        email: "sarah@example.com",
-        phone: "+261 34 55 666 77",
-        avatar: "SR",
-        status: "difficulte",
-        average: 9.5,
-        attendance: 65,
-        projects: 2,
-    },
-    {
-        id: 5,
-        firstname: "Paul",
-        lastname: "Rabe",
-        email: "paul@example.com",
-        phone: "+261 32 44 555 66",
-        avatar: "PR",
-        status: "actif",
-        average: 16.5,
-        attendance: 96,
-        projects: 5,
-    },
-    {
-        id: 6,
-        firstname: "Nina",
-        lastname: "Andria",
-        email: "nina@example.com",
-        phone: "+261 33 77 888 99",
-        avatar: "NA",
-        status: "difficulte",
-        average: 10.5,
-        attendance: 72,
-        projects: 1,
-    },
-    {
-        id: 7,
-        firstname: "Hery",
-        lastname: "Rabe",
-        email: "hery@example.com",
-        phone: "+261 34 11 222 33",
-        avatar: "HR",
-        status: "abandonne",
-        average: 0,
-        attendance: 30,
-        projects: 0,
-    },
-];
+type StudentManageProps = {
+    students: Student[];
+    data: any;
+    wave: Wave;
+}
 
-const statusConfig = {
+export const statusConfig = {
     actif: {
         label: "Actif",
         className: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
     },
-    difficulte: {
+    en_difficulte: {
         label: "En difficulté",
         className: "bg-amber-500/10 text-amber-600 border-amber-500/20",
     },
@@ -160,32 +45,21 @@ const statusConfig = {
     },
 };
 
-const filters = [
-    { label: "Tous", value: "all" },
-    { label: "Actifs", value: "actif" },
-    { label: "En difficulté", value: "difficulte" },
-    { label: "Abandonnés", value: "abandonne" },
-];
-
-export default function StudentManage({ students: studentData, data, wave }:any ) {
-
-    console.log("StudentData", studentData);
-    console.log("DATA", data);
-    console.log("VAGUE", wave);
-    
-
-    const [students, setStudents] = useState(initialStudents);
+export default function StudentManage({ students , data, wave }: StudentManageProps ) {    
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("all");
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-    const [showAddStudent, setShowAddStudent] = useState(false);
-
+    const [selectedEditStudent, setSelectedEditStudent] = useState<Student|null>(null);
+  
+     console.log(filter);
+     
+  
     const filteredStudents = useMemo(() => {
-        return students.filter((student) => {
-            const fullName = `${student.firstname} ${student.lastname}`.toLowerCase();
+        return students.filter((student: Student) => {
 
             const matchesSearch =
-                fullName.includes(search.toLowerCase()) ||
+                student.firstname.includes(search.toLowerCase()) ||
+                student.lastname.includes(search.toLowerCase()) ||
                 student.email.toLowerCase().includes(search.toLowerCase());
 
             const matchesFilter =
@@ -204,35 +78,23 @@ export default function StudentManage({ students: studentData, data, wave }:any 
         },
         {
             label: "Actifs",
-            value: students.filter((s) => s.status === "actif").length,
+            value: students.filter((s: Student) => s.status === StatusType.ACTIF).length,
             icon: UserCheck,
             color: "text-emerald-600 bg-emerald-500/10",
         },
         {
             label: "En difficulté",
-            value: students.filter((s) => s.status === "difficulte").length,
+            value: students.filter((s: Student) => s.status === StatusType.EN_DIFFICULTE).length,
             icon: AlertTriangle,
             color: "text-amber-600 bg-amber-500/10",
         },
-        {
-            label: "Moyenne",
-            value: `${(
-                students.filter((s) => s.status !== "abandonne").reduce((a, s) => a + s.average, 0) /
-                (students.filter((s) => s.status !== "abandonne").length || 1)
-            ).toFixed(1)}/20`,
-            icon: TrendingUp,
-            color: "text-blue-600 bg-blue-500/10",
-        },
     ];
 
-    const handleDelete = (id: number) => {
-        setStudents((previous) => previous.filter((s) => s.id !== id));
-    };
 
     const exportStudents = () => {
         const headers = ["Nom", "Prénom", "Email", "Téléphone", "Statut", "Moyenne", "Présence"];
 
-        const rows = filteredStudents.map((s) => [
+        const rows = filteredStudents.map((s: Student) => [
             s.lastname,
             s.firstname,
             s.email,
@@ -243,7 +105,7 @@ export default function StudentManage({ students: studentData, data, wave }:any 
         ]);
 
         const csv = [headers, ...rows]
-            .map((row) => row.map((value) => `"${value}"`).join(","))
+            .map((row) => row.map((value: any) => `"${value}"`).join(","))
             .join("\n");
 
         const blob = new Blob(["\uFEFF" + csv], {
@@ -262,7 +124,7 @@ export default function StudentManage({ students: studentData, data, wave }:any 
         <ContainerScrollbar height="75vh">
 
             {/* Statistics */}
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                 {stats.map((stat) => {
                     const Icon = stat.icon;
 
@@ -308,7 +170,7 @@ export default function StudentManage({ students: studentData, data, wave }:any 
                         triggerLabel="nouveaux"
                         title=""
                         description=""
-                        size="xl"
+                        size="lg"
                         icon={<Plus />}
                     >
                         <div className="space-y-4">
@@ -356,213 +218,50 @@ export default function StudentManage({ students: studentData, data, wave }:any 
                         </p>
                     </div>
                 ) : (
-                    filteredStudents.map((student) => {
-                        const status = statusConfig[student.status];
+                    filteredStudents.map((student: Student) => {
 
                         return (
-                            <div
-                                key={student.id}
-                                className="group rounded-xl border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-accent/20"
-                            >
-                                <div className="flex flex-wrap items-center gap-3">
-                                    {/* Avatar */}
-                                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                                        {student.avatar}
-                                    </div>
+                            <>
+                                <StudentItem
+                                    key={student.id} 
+                                    setSelectedStudent={setSelectedStudent}
+                                    setSelectedEditStudent={setSelectedEditStudent}
+                                    student={student}
+                                    waveId={wave.id}
+                                />
 
-                                    {/* Identity */}
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <p className="truncate text-sm font-semibold">
-                                                {student.firstname} {student.lastname}
-                                            </p>
+                                {/* Profile modal */}
+                                <StudentProfileModal
+                                   key={selectedEditStudent?.id}
+                                   selectedStudent={selectedStudent}
+                                   setSelectedStudent={setSelectedStudent}
+                                 />   
 
-                                            <Badge
-                                                variant="outline"
-                                                className={status.className}
-                                            >
-                                                {status.label}
-                                            </Badge>
-                                        </div>
-
-                                        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                                            <span className="flex items-center gap-1">
-                                                <Mail className="size-3" />
-                                                {student.email}
-                                            </span>
-
-                                            <span className="flex items-center gap-1">
-                                                <Phone className="size-3" />
-                                                {student.phone}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* Performance */}
-                                    <div className="hidden items-center gap-5 md:flex">
-                                        <div className="text-center">
-                                            <p className="text-sm font-bold">
-                                                {student.average}/20
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                Moyenne
-                                            </p>
-                                        </div>
-
-                                        <div className="text-center">
-                                            <p className={`text-sm font-bold ${
-                                                student.attendance < 75
-                                                    ? "text-red-500"
-                                                    : "text-emerald-600"
-                                            }`}>
-                                                {student.attendance}%
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                Présence
-                                            </p>
-                                        </div>
-
-                                        <div className="text-center">
-                                            <p className="text-sm font-bold">
-                                                {student.projects}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                Projets
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Actions */}
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="size-8"
-                                            >
-                                                <MoreHorizontal className="size-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem
-                                                onSelect={() => setSelectedStudent(student)}
-                                            >
-                                                <Eye className="mr-2 size-4" />
-                                                Voir le profil
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem>
-                                                <Pencil className="mr-2 size-4" />
-                                                Modifier
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                className="text-destructive focus:text-destructive"
-                                                onSelect={() => handleDelete(student.id)}
-                                            >
-                                                <Trash2 className="mr-2 size-4" />
-                                                Supprimer
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </div>
-
-                                {/* Mobile performance */}
-                                <div className="mt-4 grid grid-cols-3 gap-3 border-t pt-3 md:hidden">
-                                    <div>
-                                        <p className="text-sm font-bold">
-                                            {student.average}/20
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Moyenne
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-bold">
-                                            {student.attendance}%
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Présence
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-bold">
-                                            {student.projects}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Projets
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                            </>
                         );
                     })
                 )}
             </div>
 
-            {/* Profile modal */}
-            <Dialog
-                open={!!selectedStudent}
-                onOpenChange={(open) => !open && setSelectedStudent(null)}
-            >
-                <DialogContent size="lg">
-                    {selectedStudent && (
-                        <>
-                            <DialogHeader>
-                                <DialogTitle>Profil de l'élève</DialogTitle>
-                                <DialogDescription>
-                                    Informations et performances individuelles.
-                                </DialogDescription>
-                            </DialogHeader>
+            {selectedEditStudent && (
+                 <StudentEdit 
+                     selectedEditStudent={selectedEditStudent}
+                     setSelectedEditStudent={setSelectedEditStudent}
+                />
+            )}
 
-                            <div className="flex items-center gap-4 rounded-xl border p-4">
-                                <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
-                                    {selectedStudent.avatar}
-                                </div>
-
-                                <div>
-                                    <h3 className="font-semibold">
-                                        {selectedStudent.firstname} {selectedStudent.lastname}
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground">
-                                        {selectedStudent.email}
-                                    </p>
-                                    <Badge
-                                        variant="outline"
-                                        className={`mt-2 ${statusConfig[selectedStudent.status].className}`}
-                                    >
-                                        {statusConfig[selectedStudent.status].label}
-                                    </Badge>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="rounded-xl bg-muted/50 p-4">
-                                    <p className="text-xs text-muted-foreground">Moyenne</p>
-                                    <p className="mt-1 text-2xl font-bold">
-                                        {selectedStudent.average}/20
-                                    </p>
-                                </div>
-                                <div className="rounded-xl bg-muted/50 p-4">
-                                    <p className="text-xs text-muted-foreground">Assiduité</p>
-                                    <p className="mt-1 text-2xl font-bold">
-                                        {selectedStudent.attendance}%
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end">
-                                <DialogClose asChild>
-                                    <Button variant="outline">
-                                        Fermer
-                                    </Button>
-                                </DialogClose>
-                            </div>
-                        </>
-                    )}
-                </DialogContent>
-            </Dialog>
         </ContainerScrollbar>
     );
 }
+
+
+//    key={selectedEditStudent.id}
+//     action={`/students/${selectedEditStudent.id}`}
+//     method="post"
+//     transform={(data) => ({
+//         ...data,
+//         _method: "put",
+//     })}
+//     encType="multipart/form-data"
+//     disableWhileProcessing
+//     onSuccess={() => setSelectedEditStudent(null)}
