@@ -6,6 +6,10 @@ import { ReactElement } from "react";
 import AppLayout from "@/layouts/app-layout";
 import WaveActions from "./components/wave-actions";
 import { formatDate } from "@/lib/utils";
+import { useDispatch } from "react-redux";
+import { setWaveActiveAction } from "@/store/features/waveSlice";
+import { AttendanceStats, AttendanceStudent } from "../attendance/types/types";
+import { Student } from "../students/types/student";
 
 
 
@@ -27,12 +31,25 @@ const studentStats = [
 
 type WaveDetailProps = {
     wave: Wave;
-    students: any
+    students: Student[];
+    attendances: AttendanceStudent[];
+    attendancePerMonth: any;
+    attendanceStats: AttendanceStats
 }
 
-export default function WaveDetail({ wave, students }: WaveDetailProps) {
+export default function WaveDetail({ 
+    wave, 
+    students,
+    attendances,
+    attendancePerMonth,
+    attendanceStats
+}: WaveDetailProps) {
 
-    console.log("students", students);
+    console.log("Présences: ",attendances);
+    
+
+    const dispatch = useDispatch();
+    dispatch(setWaveActiveAction(wave));
     
     
     return (
@@ -136,7 +153,13 @@ export default function WaveDetail({ wave, students }: WaveDetailProps) {
                 </section>
 
                 {/* Actions */}
-                <WaveActions students={students} wave={wave}/>
+                <WaveActions 
+                     students={students} 
+                     wave={wave}
+                     attendances={attendances}
+                     attendancePerMonth={attendancePerMonth}
+                     attendanceStats={attendanceStats}
+                />
 
             </ContainerScrollbar>
         </AppContainer>

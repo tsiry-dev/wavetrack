@@ -33,8 +33,34 @@ import WaveActionCertificate from "./actions/wave-action-certificate";
 import StudentManage from "@/pages/students/student-manage";
 import AtendanceManage from "@/pages/attendance/atendance-manage";
 
+const students = [
+    {
+        id: 1,
+        firstname: "Jean",
+        lastname: "Rakoto",
+        email: "jean@example.com",
+        image: null,
+    },
+];
 
-export default function WaveActions({students, data, wave}: any) {
+const attendanceRecords = [
+    {
+        student_id: 1,
+        date: "2026-12-14",
+        status: "late",
+        justification: "Problème de transport",
+    },
+];
+
+
+export default function WaveActions({
+    students, 
+    data, 
+    wave,
+    attendances,
+    attendancePerMonth,
+    attendanceStats
+}: any) {
     const actions = [
         {
             label: "Statistiques",
@@ -48,14 +74,23 @@ export default function WaveActions({students, data, wave}: any) {
             description: "Gérer les élèves",
             icon: Users,
             title: "Gestion des élèves",
-            content: <StudentManage data={data} students={students} wave={wave}/>,
+            content: <StudentManage 
+                         data={data} 
+                         students={students} 
+                         wave={wave}
+            />,
         },
         {
             label: "Présences",
             description: "Suivre les présences et absences",
             icon: ClipboardCheck,
-            title: "Gestion des présences",
-            content: <AtendanceManage />,
+            title: "",
+            content: <AtendanceManage 
+                         students={students}
+                         attendances={attendances}
+                         attendancePerMonth={attendancePerMonth}
+                         attendanceStats={attendanceStats}
+            />,
         },
         {
             label: "Examens",

@@ -45,7 +45,11 @@ export const statusConfig = {
     },
 };
 
-export default function StudentManage({ students , data, wave }: StudentManageProps ) {    
+export default function StudentManage({ 
+    students , 
+    data, 
+    wave,
+}: StudentManageProps ) {    
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("all");
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);

@@ -7,6 +7,8 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { configureEcho } from '@laravel/echo-react';
 import { echo } from '@inertiajs/react/echo';
+import { Provider } from "react-redux";
+import { store } from './store';
 
 configureEcho({
     broadcaster: 'reverb',
@@ -37,10 +39,12 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
+            <Provider store={store}>
+                <TooltipProvider delayDuration={0}>
+                    {app}
+                    <Toaster />
+                </TooltipProvider>
+            </Provider>
         );
     },
     progress: {

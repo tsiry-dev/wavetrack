@@ -21,6 +21,7 @@ require __DIR__.'/presentation.php';
 require __DIR__.'/techno.php';
 require __DIR__.'/role_permission.php';
 require __DIR__.'/student.php';
+require __DIR__.'/attendance.php';
 
 
 Route::get('/debug-upload', function () {

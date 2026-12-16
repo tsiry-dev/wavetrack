@@ -2,10 +2,9 @@
 
 namespace App\Enums;
 
-enum AtendanceStatus: string
+enum AttendanceStatus: string
 {
     case actif = 'present';
     case absent = 'absent';
     case retard = 'retard';
-    case justifier = 'justifier';
 }

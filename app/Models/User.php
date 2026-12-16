@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -58,4 +59,9 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withPivot(['id', 'status', 'phone', 'image'])
             ->withTimestamps();
     }
+
+    public function attendance(): HasMany
+    {
+        return $this->hasMany(Attendance::class, 'user_id', 'id');
+    } 
 }
